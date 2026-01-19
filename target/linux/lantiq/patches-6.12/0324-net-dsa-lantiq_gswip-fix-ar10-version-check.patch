@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: OpenWrt community
+Date: Mon, 9 Dec 2024 00:00:00 +0000
+Subject: [PATCH] net: dsa: lantiq_gswip: fix AR10 GSWIP version check
+
+The AR10 (xRX300) SoC uses the "lantiq,xrx300-gswip" compatible string
+in device tree, but the hardware actually reports GSWIP version 2.1
+(same as VR9/xRX200). The current driver rejects this combination,
+causing probe to fail with -EINVAL.
+
+AR10 is part of the xRX300 family but shares the same GSWIP IP block
+version as VR9. Fix this by allowing xrx300-gswip compatible with
+GSWIP version 2.0/2.1.
+
+Also add debug output to help diagnose version mismatches.
+
+Signed-off-by: OpenWrt community
+---
+ drivers/net/dsa/lantiq_gswip.c | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+--- a/drivers/net/dsa/lantiq_gswip.c
++++ b/drivers/net/dsa/lantiq_gswip.c
+@@ -2156,8 +2156,15 @@ static int gswip_probe(struct platform_d
+ 	np = dev->of_node;
+ 	switch (version) {
+ 	case GSWIP_VERSION_2_0:
+-	case GSWIP_VERSION_2_1:
+ 		if (!of_device_is_compatible(np, "lantiq,xrx200-gswip"))
++			return -EINVAL;
++		break;
++	case GSWIP_VERSION_2_1:
++		/* AR10 (xRX300) has GSWIP 2.1 but uses xrx300-gswip compatible */
++		if (!of_device_is_compatible(np, "lantiq,xrx200-gswip") &&
++		    !of_device_is_compatible(np, "lantiq,xrx300-gswip")) {
++			dev_err(dev, "GSWIP 2.1 requires xrx200 or xrx300 compatible\n");
+ 			return -EINVAL;
++		}
+ 		break;
+ 	case GSWIP_VERSION_2_2:
+ 	case GSWIP_VERSION_2_2_ETC:

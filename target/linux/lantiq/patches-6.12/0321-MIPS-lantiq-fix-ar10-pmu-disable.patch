@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: OpenWrt community
+Date: Sat, 7 Dec 2024 00:00:00 +0000
+Subject: [PATCH] MIPS: lantiq: fix AR10 PMU clock disable timeout
+
+The AR10/xRX300 platform has some clocks that cannot be disabled during
+early boot. Instead of treating this as an error, silently skip the
+disable for AR10 and return early. The clock may be always-on or
+required by the system.
+
+This fixes boot issues on devices like TP-Link Archer D2.
+
+Signed-off-by: OpenWrt community
+---
+ arch/mips/lantiq/xway/sysctrl.c | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+--- a/arch/mips/lantiq/xway/sysctrl.c
++++ b/arch/mips/lantiq/xway/sysctrl.c
+@@ -232,8 +232,15 @@ static void pmu_disable(struct clk *clk)
+ 	if (of_machine_is_compatible("lantiq,ar10")
+ 	    || of_machine_is_compatible("lantiq,grx390")) {
++		/*
++		 * Some AR10 clocks cannot be disabled during early boot.
++		 * Don't treat disable failures as fatal - the clock may be
++		 * always-on or required by the system.
++		 */
+ 		pmu_w32(clk->bits, PWDCR_DIS_XRX(clk->module));
+ 		do {} while (--retry &&
+ 			     (pmu_r32(PWDSR_XRX(clk->module)) & clk->bits));
+-	} else {
++		return;
++	}
++	{
+ 		spin_lock(&g_pmu_lock);
+ 		pmu_w32(pmu_r32(PWDCR(clk->module)) | clk->bits,

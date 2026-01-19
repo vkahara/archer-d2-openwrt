@@ -1,0 +1,28 @@
+From: OpenWrt community
+Subject: [PATCH] net: dsa: tag_gswip: fix PMAC header access location
+
+The GSWIP DSA tag driver was incorrectly accessing the PMAC header.
+After eth_type_trans() is called before DSA processing, the skb_mac_header()
+pointer points to the PMAC header, not the real Ethernet header.
+
+Tested on TP-Link Archer D2 v1 (AR10/xRX300 SoC).
+
+---
+ net/dsa/tag_gswip.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+--- a/net/dsa/tag_gswip.c
++++ b/net/dsa/tag_gswip.c
+@@ -85,7 +85,11 @@
+ 	if (unlikely(!pskb_may_pull(skb, GSWIP_RX_HEADER_LEN)))
+ 		return NULL;
+
+-	gswip_tag = skb->data - ETH_HLEN;
++	/* eth_type_trans() was called before DSA processing and it treated
++	 * the PMAC header as the Ethernet header, so skb_mac_header()
++	 * points to the PMAC, not the real Ethernet header.
++	 */
++	gswip_tag = skb_mac_header(skb);
+
+ 	/* Get source port information */
+ 	port = (gswip_tag[7] & GSWIP_RX_SPPID_MASK) >> GSWIP_RX_SPPID_SHIFT;

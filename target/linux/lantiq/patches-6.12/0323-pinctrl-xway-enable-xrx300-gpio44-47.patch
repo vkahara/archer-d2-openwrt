@@ -1,0 +1,74 @@
+From: OpenWrt community
+Subject: [PATCH] pinctrl: lantiq: xway: enable GPIO function on xrx300 (AR10) pins
+
+The xrx300 (AR10) pinctrl driver had several GPIO pins marked as having no
+functions (NONE for all mux options), which prevented their use as
+GPIOs for LEDs, buttons, USB VBUS control, and PCIe reset.
+
+Enable GPIO function (f0) on these pins:
+- GPIO2: WPS button
+- GPIO20: wlan5g LED
+- GPIO22: reset button
+- GPIO33: USB VBUS enable
+- GPIO38: PCIe reset
+- GPIO40: lan LED
+- GPIO44-47: various uses
+
+Tested on TP-Link Archer D2 v1.
+
+---
+ drivers/pinctrl/pinctrl-xway.c | 20 ++++++++++----------
+ 1 file changed, 10 insertions(+), 10 deletions(-)
+
+--- a/drivers/pinctrl/pinctrl-xway.c
++++ b/drivers/pinctrl/pinctrl-xway.c
+@@ -1122,7 +1122,7 @@ static const struct ltq_mfp_pin xrx300_m
+ 	/*       pin    f0	f1	f2	f3   */
+ 	MFP_XWAY(GPIO0, GPIO,	EXIN,	EPHY,	NONE),
+ 	MFP_XWAY(GPIO1, GPIO,	NONE,	EXIN,	NONE),
+-	MFP_XWAY(GPIO2, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO2, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO3, GPIO,	CGU,	NONE,	NONE),
+ 	MFP_XWAY(GPIO4, GPIO,	STP,	DFE,	NONE),
+ 	MFP_XWAY(GPIO5, GPIO,	STP,	EPHY,	DFE),
+@@ -1138,9 +1138,9 @@ static const struct ltq_mfp_pin xrx300_m
+ 	MFP_XWAY(GPIO17, GPIO,	SPI,	NONE,	NONE),
+ 	MFP_XWAY(GPIO18, GPIO,	SPI,	NONE,	NONE),
+ 	MFP_XWAY(GPIO19, GPIO,	USIF,	NONE,	EPHY),
+-	MFP_XWAY(GPIO20, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO20, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO21, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO22, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO22, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO23, GPIO,	EBU,	NONE,	NONE),
+ 	MFP_XWAY(GPIO24, GPIO,	EBU,	NONE,	NONE),
+ 	MFP_XWAY(GPIO25, GPIO,	TDM,	NONE,	NONE),
+@@ -1152,19 +1152,19 @@ static const struct ltq_mfp_pin xrx300_m
+ 	MFP_XWAY(GPIO30, NONE,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO31, NONE,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO32, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO33, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO33, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO34, GPIO,	NONE,	SSI,	NONE),
+ 	MFP_XWAY(GPIO35, GPIO,	NONE,	SSI,	NONE),
+ 	MFP_XWAY(GPIO36, GPIO,	NONE,	SSI,	NONE),
+ 	MFP_XWAY(GPIO37, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO38, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO38, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO39, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO40, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO40, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO41, NONE,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO42, GPIO,	MDIO,	NONE,	NONE),
+ 	MFP_XWAY(GPIO43, GPIO,	MDIO,	NONE,	NONE),
+-	MFP_XWAY(GPIO44, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO45, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO46, NONE,	NONE,	NONE,	NONE),
+-	MFP_XWAY(GPIO47, NONE,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO44, GPIO,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO45, GPIO,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO46, GPIO,	NONE,	NONE,	NONE),
++	MFP_XWAY(GPIO47, GPIO,	NONE,	NONE,	NONE),
+ 	MFP_XWAY(GPIO48, GPIO,	EBU,	NONE,	NONE),
+ 	MFP_XWAY(GPIO49, GPIO,	EBU,	NONE,	NONE),
+ 	MFP_XWAY(GPIO50, GPIO,	EBU,	NONE,	NONE),
